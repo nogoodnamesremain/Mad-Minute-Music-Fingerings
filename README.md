@@ -3,6 +3,7 @@ Mad-Minute-Music
 
 ## About
 This fork of Mad Minute Music is a tool to generate instrument fingering worksheets for music students.
+Created as part of project for ETEC534 at the University of British Columbia as part of the Master of Educational Technology Program.
 
 ## Features
 * Up to **24 questions per** worksheet.
