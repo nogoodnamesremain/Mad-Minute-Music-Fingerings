@@ -428,7 +428,7 @@ var FingeringChartRender = {
 		}
 	return `
 		<div class="fingering-wrapper mallet-fingering-wrapper">
-		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="100%" height="100%">
+		<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 640 320" width="100%" height="100%">
 		<g id="frame-rails" stroke="#000000" stroke-width="5" stroke-linecap="round">
 			<line x1="35" y1="40" x2="60" y2="42" />
 			<line x1="120" y1="47" x2="136" y2="48" />
@@ -501,7 +501,7 @@ var FingeringChartRender = {
 
 	return `
 		<div class="fingering-wrapper">
-		<svg class="fingering-chart trumpet-chart" viewBox="0 0 110 52" width="110" height="52" xmlns="http://www.w3.org/2000/svg">
+		<svg class="fingering-chart trumpet-chart" viewBox="0 0 110 52" width="110" height="52" xmlns="https://www.w3.org/2000/svg">
 			${circles}
 		</svg>
 		${partialHTML}
