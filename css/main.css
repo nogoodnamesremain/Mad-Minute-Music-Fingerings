@@ -16,11 +16,11 @@ margin-right:35px;
 
 .layout-square {
 border:1px solid #bcbcbc;
-width:20px;
-height:20px;
+width:30px;
+height:30px;
 float:left;
-margin-right:62px;
-margin-bottom:10px;
+margin-right:40px;
+margin-bottom:20px;
 box-shadow:inset 0 0 2px #000;
 cursor:crosshair;
 border-radius: 5px;
@@ -29,6 +29,47 @@ background: #fff;
 
 .layout-square:hover {
 border-style:solid;
+}
+
+#layout {
+    display: flex;
+    flex-direction: column;
+    float: none;
+    margin-left: 0;
+}
+
+#layout > .row {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-left: 0;
+}
+
+#layout .layout-square {
+    float: none;
+}
+
+#layout .layout-square:last-child {
+    margin-right: 0;
+}
+
+.note-filter-panel {
+    margin: 10px 0 15px;
+    text-align: center;
+}
+
+.note-filter-panel .btn-toolbar {
+    margin: 0;
+    text-align: center;
+}
+
+.note-filter-panel .btn-group {
+    margin: 0;
+    display: inline-block;
+}
+
+.worksheet-meta {
+    margin-top: 20px;
 }
 
 .trebleShade {
@@ -50,8 +91,75 @@ background:#BB352E;
 .qnote {
 float:left;
 width:140px;
-height:100px;
+height:160px;
 margin:7px;
+}
+
+.qnote.chart-left {
+width:20%;
+height:130px;
+margin:7px 1%;
+box-sizing:border-box;
+position:relative;
+}
+
+.qnote.chart-left .staff-area {
+height:150px;
+margin-left:100px;
+}
+
+.qnote.chart-left .staff-area canvas {
+display:block;
+width:300px;
+height:150px;
+}
+
+.qnote.chart-left .chart-area {
+position:absolute;
+left:0;
+top:0;
+width:170px;
+height:150px;
+padding:0;
+justify-content:center;
+align-items:center;
+}
+
+.btn-group {
+    margin:0 auto;
+    display:block;
+    position:relative;
+    display:inline-block;
+    align-self: center;
+}
+
+.qnote.chart-below .mallet-fingering-wrapper {
+    flex: 0 0 140px;
+    width: 140px;
+    display: flex;
+    justify-content: right;
+}
+
+.qnote.chart-below .mallet-fingering-wrapper svg {
+    width: 110px;
+    height: auto;
+}
+.staff-area {
+height:115px;
+}
+
+.chart-area {
+height:75px;
+display:flex;
+justify-content:center;
+align-items:flex-start;
+padding-top: 0px;
+padding-left:20px;
+box-sizing:border-box;
+}
+
+.clear {
+clear:both;
 }
 
 .unstyled li {
@@ -62,7 +170,7 @@ h2, h4 {
 color: #444;
 text-shadow: 0px 2px 3px #fff;
 }
-#treble, #bass, #alto, #tenor {
+#treble, #bass, #alto, #tenor, #rangeselect {
     background: #cecece;
     border-radius: 7px;
     padding: 5px;
@@ -98,4 +206,64 @@ text-shadow: 0px 2px 3px #fff;
 	-moz-animation-name: pulse;
 	-o-animation-name: pulse;
 	animation-name: pulse;
+}
+
+.fingering-chart .valve {
+  fill: #ffffff;
+  stroke: #000000;
+  stroke-width: 2.2px;
+}
+
+.fingering-chart .valve.pressed {
+  fill: #000000;
+}
+
+.fingering-wrapper {
+    width: 110px;
+    flex: 0 0 110px;
+    margin: 0;
+}
+
+.fingering-chart {
+    display: block;
+}
+.flute-fingering {
+  font-family: "FluteF";
+  font-size: 48px;
+  line-height: 1;
+}
+
+.clarinet-fingering {
+    width: 100%;
+    text-align: center;
+    font-size: 15px;
+    font-family: "LegniClarinet";
+    line-height: 1;
+}
+
+.saxophone-fingering {
+    width: 100%;
+    text-align: center;
+    font-family: "LegniSaxophone";
+    font-size: 15px;
+    line-height: 1;
+}
+.trombone-fingering {
+    width: 100%;
+    text-align: center;
+    font-size:15px;
+}
+.partial-line {
+    text-align: center;
+}
+.btn-toolbar2 {
+    display:none
+}
+/* Prevents browsers from stripping black fills to save ink when printing */
+@media print {
+  .fingering-chart .valve.pressed {
+    fill: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

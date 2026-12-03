@@ -536,9 +536,115 @@ test("Tenor range returns", function() {
 
 //Should I test whether the selects are populated correctly?
 
+module("Instrument-specific written ranges", {
+    setup: function () {
+        $("#qunit-fixture").append(
+            '<select id="instrument">' +
+                '<option value="Flute">Flute</option>' +
+                '<option value="Trombone">Trombone</option>' +
+            '</select>' +
+            '<select id="lowrange"><option value="C4">C4</option></select>' +
+            '<select id="highrange"><option value="C4">C4</option></select>' +
+            '<select id="treble-low"><option>Lower</option></select>' +
+            '<select id="treble-high"><option>Upper</option></select>' +
+            '<select id="bass-low"><option>Lower</option></select>' +
+            '<select id="bass-high"><option>Upper</option></select>' +
+            '<select id="alto-low"><option>Lower</option></select>' +
+            '<select id="alto-high"><option>Upper</option></select>' +
+            '<select id="tenor-low"><option>Lower</option></select>' +
+            '<select id="tenor-high"><option>Upper</option></select>'
+        );
+        MadMinute.cacheElements();
+        MadMinute.refreshInstrumentRanges();
+    },
+    teardown: function () {
+        $("#qunit-fixture").empty();
+    }
+});
+test("getNotesBetween includes both selected notes", function() {
+    var notes = ["C4", "D4", "E4", "F4", "G4"];
+
+    propEqual(
+        MadMinuteUtlities.getNotesBetween(notes, "D4", "F4"),
+        ["D4", "E4", "F4"],
+        "Returns the notes from low through high, inclusive"
+    );
+});
+
+test("noteValue handles sharp and flat pitch classes", function() {
+    equal(MadMinuteUtlities.noteValue("C#4"), 49, "C-sharp is one semitone above C");
+    equal(MadMinuteUtlities.noteValue("Db4"), 49, "D-flat is enharmonic with C-sharp");
+    equal(MadMinuteUtlities.noteValue("Bb3"), 46, "B-flat is one semitone below B");
+});
+
+test("getNote generates selected chromatic notes inside the chosen range", function() {
+    MadMinute.$instrument.val("Flute");
+    MadMinute.refreshInstrumentRanges();
+    MadMinute.$lowrange.val("C4");
+    MadMinute.$highrange.val("D4");
+
+    equal(
+        MadMinuteUtlities.getNote("treble", ["C#"]),
+        "C#4",
+        "Selected C-sharp is generated within C4-D4"
+    );
+    equal(
+        MadMinuteUtlities.getNote("treble", ["Eb"]),
+        null,
+        "E-flat is excluded when it is above the selected high note"
+    );
+
+    MadMinute.$lowrange.val("D4");
+    MadMinute.$highrange.val("E4");
+    equal(
+        MadMinuteUtlities.getNote("treble", ["Eb"]),
+        "Eb4",
+        "Selected E-flat is generated within D4-E4"
+    );
+});
+
+test("Instrument changes update range options and generated-note limits", function() {
+    var fluteOptions = [];
+    $("#lowrange option").each(function() {
+        fluteOptions.push($(this).val());
+    });
+    equal(fluteOptions[0], "C4", "Flute range starts at C4");
+    equal(fluteOptions[fluteOptions.length - 1], "B6", "Flute range ends at B6");
+
+    MadMinute.$instrument.val("Trombone");
+    MadMinute.refreshInstrumentRanges();
+    var tromboneOptions = [];
+    $("#lowrange option").each(function() {
+        tromboneOptions.push($(this).val());
+    });
+    equal(tromboneOptions[0], "E2", "Trombone range starts at E2");
+    equal(tromboneOptions[tromboneOptions.length - 1], "F5", "Trombone range ends at F5");
+
+    MadMinute.$lowrange.val("C5");
+    MadMinute.refreshClefRanges();
+    equal(MadMinute.$treble1.val(), "C5", "Treble range resets to the selected global lower limit");
+    equal(MadMinute.$treble2.find("option:last").val(), "F5", "Treble range respects the trombone upper limit");
+    var originalRandom = Math.random;
+    try {
+        Math.random = function() {
+            return 0.999999;
+        };
+        MadMinute.$treble2.val("F5");
+        equal(MadMinuteUtlities.getNote("treble", ["F"]), "F5", "Generated notes include the selected upper bound");
+    } finally {
+        Math.random = originalRandom;
+    }
+});
+
 module("Note Layout", {
     setup: function () {
-      $("#qunit-fixture").append('<div class="tab-content container">'+
+      $("#qunit-fixture").append(
+           '<select id="instrument">'+
+             '<option value="Flute" selected>Flute</option>'+
+             '<option value="Clarinet">Clarinet</option>'+
+             '<option value="Alto Sax">Alto Sax</option>'+
+           '</select>'+
+           '<div class="tab-content container">'+
            '<div class="tab-pane active" id="main">'+
                 '<div id="form" class="container">'+
                         '<div class="span4">'+
@@ -603,7 +709,7 @@ module("Note Layout", {
                                      '<button id="selection-row" type="button" class="btn btn note-selection" title="Row Note Selection">Row</button>'+
                                  '</div>'+
                              '</div>'+
-                            '<h4 class="span4" id="quiz-count">0/60</h4>'+
+                            '<h4 class="span4" id="quiz-count">0/24</h4>'+
                             '<div id="layout" class="row span7"></div>'+
                             '<div class="row span7">'+
                                 '<div style="float: left;">Flats</div>'+
@@ -654,10 +760,29 @@ module("Note Layout", {
 
 test("Render layout squares", function() {
   MadMinute.init();
-  equal($("#layout .layout-square").length, 60, "60 Layout squares rendered")
+  equal($("#layout .layout-square").length, 24, "24 Layout squares rendered")
   $("#layout .layout-square").each(function(index) {
     equal($(this).hasClass('off'), true, "Layout square " + index + " has class of 'off' on page load.")
   });
+});
+
+test("Instrument changes reflow the 24 layout squares", function() {
+  MadMinute.init();
+  equal($("#layout .row").length, 4, "Default layout has four rows");
+  equal($("#layout .row:first .layout-square").length, 6, "Default layout has six columns");
+
+  $("#layout .layout-square").first().removeClass("off").addClass("trebleShade");
+  MadMinute.$instrument.val("Clarinet").trigger("change");
+  equal($("#layout .row").length, 6, "Clarinet layout has six rows");
+  equal($("#layout .row:first .layout-square").length, 4, "Clarinet layout has four columns");
+  equal($("#layout .layout-square").length, 24, "Clarinet layout still has 24 squares");
+  equal($("#layout .layout-square").first().hasClass("trebleShade"), true, "Selected square is preserved when reflowing");
+  equal($("#quiz-count").text(), "1/24", "Question count reflects the 24-slot maximum");
+
+  MadMinute.$instrument.val("Flute").trigger("change");
+  equal($("#layout .row").length, 4, "Switching back restores four rows");
+  equal($("#layout .row:first .layout-square").length, 6, "Switching back restores six columns");
+  equal($("#layout .layout-square").first().hasClass("trebleShade"), true, "Selected square remains selected after switching back");
 });
 //TREBLE//
 test("Turn all layout squares to trebble", function() {
@@ -851,4 +976,3 @@ test("MadMinute.showError()", function() {
   equal($("#error .modal-body").text(),"This is a test of the modal dialog.","Modal dialog populated with passed string programatically.")
   equal($(".modal-backdrop").length, 1, "Modal dialog activated programatically backdrop shows.")
 });
-

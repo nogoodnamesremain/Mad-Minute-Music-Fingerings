@@ -10,7 +10,11 @@
         <!---<link rel="stylesheet" href="css/bootstrap-responsive.min.css">-->
         <link rel="stylesheet" href="css/main.css" media="screen">
         <link rel="stylesheet" href="css/print.css" media="print">
+        <link rel="stylesheet" href="css/font-FluteF.min.css">
+        <link rel="stylesheet" href="css/font-LegniClarinet.min.css">
+        <link rel="stylesheet" href="css/font-LegniSaxophone.min.css">
         <link rel="stylesheet" href="css/font-awesome.min.css" media="screen">
+
         <script src="js/vendor/modernizr-2.6.2-respond-1.1.0.min.js"></script>
     </head>
     <body>
@@ -22,20 +26,13 @@
                         <span class="icon-bar"></span>
                         <span class="icon-bar"></span>
                     </a>
-                    <a class="brand" href="#"><i class="icon-music fa fa-music" style="color: white;"></i> Mad Minute Music 2 </a>
-                    <div class="nav-collapse collapse">
-                        <ul class="nav" id="myTab">
-                          <li class="active"><a href="#main" data-toggle="pill">Create</a></li>
-                          <li><a href="#about" data-toggle="pill">About</a></li>
-                          <li><a href="#changes" data-toggle="pill">Changes/Bugs <span class="badge badge-success" id="bugs"></span></a></li>
-                          <li><a href="#contact" data-toggle="pill">Contact </a></li>
-                        </ul>
-                    </div>
+                    <a class="brand" href="#"><i class="icon-music fa fa-music" style="color: white;"></i> Mad Minute Music 2: Remix</a>
                 </div>
             </nav>
         </header>
         <div class="container" id="controls" style="display: none;">
             <div class="btn-group" style="float: right;">
+                <button class="btn" id="refresh-worksheet"><i class="fa fa-refresh"></i></button>
                 <button class="btn" id="print-worksheet"><i class="fa fa-print"></i></button>
                 <button class="btn" id="delete-worksheet"><i class="fa fa-trash"></i></button>
             </div>
@@ -47,17 +44,60 @@
                 <div id="form" class="container">
                    <!--- <div class="row">-->
                         <div class="span4">
-                            <h2 class="span4">Notes</h2>
-                            <h4 class="span4">Choose a clef</h4>
+                            <h2 class="span4">Settings</h2>
+                            <label for="instrument">Select Instrument:</label>
+                            <select name="instrument" id="instrument">
+                                <option value="Flute">Flute</option>
+                                <option value="Clarinet">Clarinet</option>
+                                <option value="Saxophone">Saxophone</option>
+                                <option value="Trumpet">Trumpet</option>
+                                <option value="Trombone">Trombone</option>
+                                <option value="Mallet Percussion">Mallet Percussion</option>
+                            </select>
+                            
+                            <label for="type"><i>Worksheet Type:</i></label>
+                            <radio-group name="type" id="worksheet-type">
+                                <label title="Displays pitches in the specified range with blank fingering charts" class="radio">
+                                    <input type="radio" name="type" value="Identify Fingerings" checked> Identify Fingerings
+                                </label>
+                                <label title="Displays fingerings for notes in the specified range with a blank staff" class="radio">
+                                    <input type="radio" name="type" value="Identify Notes"> Identify Notes
+                                </label>
+                                <label title="Creates a random mixture of both types of problems"class="radio">
+                                    <input type="radio" name="type" value="Mixed Questions"> Mixed Questions
+                                </label>
+                            </radio-group>
+                            <label for="fingerings"><i>Fingering Chart Style</i></label>
+                            <radio-group name="fingerings" id="fingering-style">
+                                <label title="Woodwinds: Hides most pinky/trill/sidekeys unless being used&#013;Brass: No partial needed" class="radio">
+                                    <input type="radio" name="fingerings" value="Simple" checked> Simple
+                                </label>
+                                <label title="Woodwinds: Always shows full fingering chart&#013;Brass: Space provided to notated note's partial" class="radio">
+                                    <input type="radio" name="fingerings" value="Advanced"> Advanced
+                                </label>
+                            </radio-group>
+                            <div id="rangeselect" class="row span">
+                                <label>Range (Written Pitch)</label>
+                                <select name="lowrange" id="lowrange" class="span1">
+                                    <option>Low</option>
+                                </select>
+                                    -
+                                <select name="highrange" id="highrange" class="span1">
+                                    <option>High</option>
+                                </select>
+                            </div>
+
+                            
                             <div class="row span4">
                                 <div class="btn-group controls-row" data-toggle="buttons-checkbox">
+                                <!-- Leaving button code in for now for formatting purposes.  Will be removed in future version. 
                                     <button id="treble-button" type="button" class="btn btn-primary clefSelect">Treble</button>
                                     <button id="bass-button" type="button" class="btn btn-success clefSelect">Bass</button>
                                     <button id="alto-button" type="button" class="btn btn-warning clefSelect">Alto</button>
-                                    <button id="tenor-button" type="button" class="btn btn-danger clefSelect">Tenor</button>
+                                    <button id="tenor-button" type="button" class="btn btn-danger clefSelect">Tenor</button> -->
                                 </div>
                             </div>
-                            <div class="row span4">&nbsp;</div>
+
                             <div class="row span4 hide" id="treble">
                                 <label>Treble Range <i class="fa fa-music"></i></label>
                                 <select id="treble-low" class="span2">
@@ -98,6 +138,11 @@
                                     <option>Upper</option>
                                 </select>
                             </div>
+                            <fieldset class="worksheet-meta">
+                                <input type="text" id="sheet-title" placeholder="Worksheet Title"/> <br />
+                                <input type="date" id="sheet-date"/> <br />
+                                <button id="create" class="btn btn-primary large"><i class="fa fa-magic"></i> Create Worksheet</button>
+                            </fieldset>
                         </div>
                         <div class="span1"></div>
                         <div class="span7">
@@ -107,13 +152,44 @@
                                     <button id="selection-single" type="button" class="btn btn note-selection active" title="Single Note Selection">Single</button>
                                     <button id="selection-row" type="button" class="btn btn note-selection" title="Row Note Selection">Row</button>
                                 </div>
+                                <div class="btn all-none" id="select-all" title="Select All">All</div> 
                             </div>
-                            <h4 class="span4" id="quiz-count">0/60</h4>
+      
+                                
+                            <h4 class="span4" id="quiz-count">0/24</h4>
                             <div id="layout" class="row span7"></div>
-                             <div class="row span7">
-                                <div style="float: left;">Flats</div>
-                                <div style="float: right; padding-right: 48px;">Sharps</div>
+                            <div class="note-filter-panel">
+                                <div>Note Filter</div>
                                 <div class="btn-toolbar">
+                                    <div class="btn-group controls-row" id="filter" data-toggle="buttons-checkbox">
+                                        <button id="C-Sharp" type="button" class="btn btn note-filter" data-note="C#" title="C-Sharp">C#</button>
+                                        <button id="D-Sharp" type="button" class="btn btn note-filter" data-note="D#" title="D-Sharp">D#</button>
+                                        <button id="E-Sharp" type="button" disabled class="btn btn note-filter" title="E-Sharp">&nbsp;&nbsp;&nbsp;&nbsp;</button>
+                                        <button id="F-Sharp" type="button" class="btn btn note-filter" data-note="F#" title="F-Sharp">F#</button>
+                                        <button id="G-Sharp" type="button" class="btn btn note-filter" data-note="G#" title="G-Sharp">G#</button>
+                                        <button id="A-Sharp" type="button" class="btn btn note-filter" data-note="A#" title="A-Sharp">A#</button>
+                                        <button id="B-Sharp" type="button" disabled class="btn btn note-filter" title="B-Sharp">&nbsp;&nbsp;&nbsp;&nbsp;</button>
+                                        <br>
+                                        <button id="C-Natural" type="button" class="btn btn note-filter active" data-note="C" title="C-Natural">&nbsp;C&nbsp;</button>
+                                        <button id="D-Natural" type="button" class="btn btn note-filter" data-note="D" title="D-Natural">&nbsp;D&nbsp;</button>
+                                        <button id="E-Natural" type="button" class="btn btn note-filter" data-note="E" title="E-Natural">&nbsp;E&nbsp;</button>
+                                        <button id="F-Natural" type="button" class="active btn btn note-filter" data-note="F" title="F-Natural">&nbsp;F&nbsp;</button>
+                                        <button id="G-Natural" type="button" class="btn btn note-filter" data-note="G" title="G-Natural">&nbsp;G&nbsp;</button>
+                                        <button id="A-Natural" type="button" class="btn btn note-filter" data-note="A" title="A-Natural">&nbsp;A&nbsp;</button>
+                                        <button id="B-Natural" type="button" class="btn btn note-filter" data-note="B" title="B-Natural">&nbsp;B&nbsp;</button>
+                                        <br>
+                                        <button id="C-Flat" type="button" disabled class="btn btn note-filter" title="C-Flat">&nbsp;&nbsp;&nbsp;&nbsp;</button>
+                                        <button id="D-Flat" type="button" class="btn btn note-filter" data-note="Db" title="D-Flat">Db</button>
+                                        <button id="E-Flat" type="button" class="active btn btn note-filter" data-note="Eb" title="E-Flat">Eb</button>
+                                        <button id="F-Flat" type="button" disabled class="btn btn note-filter" title="F-Flat">&nbsp;&nbsp;&nbsp;&nbsp;</button>
+                                        <button id="G-Flat" type="button" class="btn btn note-filter" data-note="Gb" title="G-Flat">Gb</button>
+                                        <button id="A-Flat" type="button" class="btn btn note-filter" data-note="Ab" title="A-Flat">Ab</button>
+                                        <button id="B-Flat" type="button" class="active btn btn note-filter" data-note="Bb" title="B-Flat">Bb</button>
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="row span7">
+                                <div class="btn-toolbar2">
                                     <div class="btn-group controls-row" data-toggle="buttons-checkbox">
                                         <button id="flat-7" type="button" class="btn btn key-signature" title="Cb Major / Ab minor">7</button>
                                         <button id="flat-6" type="button" class="btn btn key-signature" title="Gb Major / Eb minor">6</button>
@@ -134,71 +210,17 @@
                                 </div>
                             </div>
                         </div>
+                          
+                            
+                            
+         
+             
                     <!--</div>-- /row -->
-                    <div class="row">
-                        <div class="span12">
-                            <fieldset>
-                            <input type="text" id="sheet-title" placeholder="Worksheet Title"/> <br />
-                            <button id="create" class="btn btn-primary large"><i class="fa fa-magic"></i> Create Worksheet</button>
-                            </fieldset>
-                        </div>
-                    </div>
                 </div> <!-- /#form -->
             </div><!-- /#main -->
             
-            <div class="tab-pane" id="about">
-                <div class="span8">
-                    <div class="page-header"><h2>Boring back story...</h2></div>
-                    <p>In a former life I was a music teacher. Often times I found my students, even ones as old as high school age wouldn't know how to read music. Instead of learning note names they would memorize the corresponding fingering on their respective instruments. While this was fine for educators focused on performances, for those of us attempting to create life-long musicians it was problematic.</p>
-                    <p>Inspired by the memory of <em>Mad Minute Math</em> worksheets that filled my elementary years during the mid to late eighties, I set out to create similar worksheets for learning music notes. At first I created them by hand. This quickly became tedious and time consuming. I had enough experience with HTML at the time to layout a basic web app, I just didn't have the skillset at the time to create a system that would randomly pick notes and show them on a page. I asked an acquaintance that just happened to be a programmer to help finish the parts of the app that I couldn't. <em>Mad Minute Music</em> was born. I used the site for a while, until I stopped teaching, and then almost completely forgot about it.</p>
-                    <p>Several years later someone contacted me on Facebook, they were actually using the tool for their students. I was inspired. Now that I have the skillset to tackle a project like this on my own, I have picked it back up and completely re-written it, that is what you find here: <em>Mad Minute Music 2.</em></p>
-                </div>
-                <div class="span3">
-                    <div class="page-header"><h2>Find Me...</h2></div>
-                    <ul class="unstyled">
-                        <li><a class="btn btn-small btn-primary" href="https://twitter.com/smykes"><i class="fa fa-twitter"></i> Follow</a></li>
-                        <li>&nbsp;</li>
-                        <li><a class="btn btn-small btn-primary" href="https://plus.google.com/103960326457052040384/posts"><i class="fa fa-google-plus"></i> Add to Circle</a></li>
-                        <li>&nbsp;</li>
-                        <li><a class="btn btn-small btn-primary" href="https://www.facebook.com/jeff.smykil"><i class="fa fa-facebook"></i> Facebook</a></li>
-                        <li>&nbsp;</li>
-                        <li><a class="btn btn-small btn-primary" href="http://www.linkedin.com/pub/jeff-smykil/8/940/7b0"><i class="fa fa-linkedin"></i> Linked In</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="tab-pane" id="contact">
-                <div id="wufoo-r7x2z1">Fill out my <a href="http://secondrunnerup.wufoo.com/forms/r7x2z1">online form</a>.</div>
-                <script type="text/javascript">
-                    var r7x2z1;(function(d, t) {
-                    var s = d.createElement(t), options = {
-                    'userName':'secondrunnerup', 
-                    'formHash':'r7x2z1', 
-                    'autoResize':true,
-                    'height':'580',
-                    'async':true,
-                    'header':'show'};
-                    s.src = ('https:' == d.location.protocol ? 'https://' : 'http://') + 'wufoo.com/scripts/embed/form.js';
-                    s.onload = s.onreadystatechange = function() {
-                    var rs = this.readyState; if (rs) if (rs != 'complete') if (rs != 'loaded') return;
-                    try { r7x2z1 = new WufooForm();r7x2z1.initialize(options);r7x2z1.display(); } catch (e) {}};
-                    var scr = d.getElementsByTagName(t)[0], par = scr.parentNode; par.insertBefore(s, scr);
-                    })(document, 'script');
-                </script>
-            </div>
-            <div class="tab-pane" id="changes">
-                <div class="row">
-                    <div class="span6">
-                        <h3>Change Log</h3>
-                        <ul id="change-list" class="unstyled"></ul>
-                    </div>
-                    <div class="span6">
-                        <h3>Known Issues</h3>
-                        <ul id="issue-list">
-                            
-                        </ul>
-                    </div>
-                </div>
-            </div>
+
+ 
         </div> <!-- /.tab-content container/-->
 
         <div id="error" class="modal hide fade">
@@ -215,14 +237,7 @@
 
        <!-- <div id="notes" class=""></div>-->
         <footer class="container"><hr />&copy; Mad Minute Music Jeff Smykil 2012-2019</footer>
-        <script>
-          (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-          (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-          m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-          })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
 
-          ga('create', 'UA-41038634-1', 'secondrunnerup.com');
-          ga('send', 'pageview');
         </script>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>        
         <script src="js/vendor/bootstrap.min.js"></script>
@@ -230,5 +245,6 @@
         <script src="js/main.js"></script>
         <script type="text/javascript" src="js/vexflow/vexflow-min.js"></script>
         <!--Page Footer-->
+
     </body>
 </html>

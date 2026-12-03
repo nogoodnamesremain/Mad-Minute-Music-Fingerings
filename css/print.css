@@ -2,15 +2,145 @@ body {
 	background: white;
 	font-size: 12pt;
 }
+
+@page {
+	size: letter landscape;
+	margin: 0.2in;
+}
+
 header, footer, hr {
 	display: none;
 }
 
 .qnote {
 	float: left;
+	width: 31%;
+	height: 170px;
+	margin: 0 1%;
+	box-sizing: border-box;
+	page-break-inside: avoid;
+	break-inside: avoid;
+}
+
+.qnote:not(.active-question) {
+	display: none;
+}
+
+.clear {
+	clear: both;
+}
+
+.staff-area {
+	height: 115px;
+}
+
+.staff-area canvas {
+	max-width: none;
+	height: auto;
+}
+
+.chart-area {
+	display: flex;
+	justify-content: flex-start;
+	align-items: flex-start;
+	width: 100%;
+	height: 68px;
+	padding-left: 25px;
+	box-sizing: border-box;
+}
+.qnote.chart-below .chart-area {
+	padding-left: 10px;
+}
+.qnote.chart-below .trombone-fingering {
 	width: 140px;
-	height: 100px;
-	margin: 7px;
+}
+.qnote.chart-left {
+width:20%;
+height:130px;
+margin:7px 1%;
+box-sizing:border-box;
+position:relative;
+}
+
+.qnote.chart-left .staff-area {
+height:150px;
+margin-left:100px;
+}
+
+.qnote.chart-left .staff-area canvas {
+display:block;
+width:300px;
+height:150px;
+}
+
+.qnote.chart-left .chart-area {
+position:absolute;
+left:0;
+top:0;
+width:170px;
+height:150px;
+padding:0;
+justify-content:center;
+align-items:center;
+}
+.qnote.chart-below .mallet-fingering-wrapper {
+    flex: 0 0 140px;
+    width: 140px;
+    display: flex;
+    justify-content: right;
+}
+
+.qnote.chart-below .mallet-fingering-wrapper svg {
+    width: 110px;
+    height: auto;
+}
+.trombone-fingering {
+	display: block;
+    width: 100%;
+    text-align: center;
+    font-size:15px;
+}
+.partial-line {
+	text-align: center;
+	line-height: 16px;
+}
+
+.fingering-wrapper {
+	flex: 0 0 110px;
+	width: 110px;
+	margin: 0;
+}
+
+.fingering-chart {
+	display: block;
+}
+.flute-fingering {
+  font-family: "FluteF";
+  font-size: 48px;
+  line-height: 1;
+}
+
+.clarinet-fingering {
+    width: 100%;
+    text-align: center;
+    font-size: 15px;
+    font-family: "LegniClarinet";
+    line-height: 1;
+}
+.saxophone-fingering {
+	width: 100%;
+    text-align: center;
+	font-family: "LegniSaxophone";
+	font-size: 15px;
+	line-height: 1;
+}
+.fingering-chart .valve {
+	fill: #fff !important;
+	stroke: #000 !important;
+}
+
+.fingering-chart .valve.pressed {
+	fill: #000 !important;
 }
 
 #controls {
